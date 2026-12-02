@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hot Seat Lite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<canvas class="fx-back" id="embers" aria-hidden="true"></canvas>
+<div class="flash" aria-hidden="true"></div>
+<canvas class="fx-front" id="burst" aria-hidden="true"></canvas>
+
+<main class="wrap">
+  <div class="side side-left" id="side-left"></div>
+
+  <section class="stage">
+    <h1 class="logo-wrap"><img src="hotseatlogom.png" alt="Hot Seat" class="logo-img"></h1>
+    <div class="sub-row"><button type="button" class="link-btn" id="open-help">How to Play</button><span class="edition">LITE EDITION</span><a class="link-btn" href="https://payhip.com/KruSaeed" target="_blank" rel="noopener">Get the full version</a></div>
+
+    <div class="timer-row">
+      <button type="button" class="btn-reset" id="reset-timer">Reset</button>
+      <div class="timer-plate"><div class="timer" id="timer" role="timer">02:00</div></div>
+    </div>
+    <button type="button" id="start-timer">Start Countdown</button>
+
+    <div class="word-row">
+      <div class="plate"><h2 class="word hidden" id="word">Word 1</h2></div>
+      <button type="button" class="btn-ghost btn-toggle" id="hide-word" aria-controls="word" title="Shortcut: H">Show</button>
+    </div>
+    <button type="button" id="next-word" title="Shortcut: N, Enter or Right Arrow">Next Word <span style="font-weight:600;opacity:.75">(N)</span></button>
+
+    <div class="pts">Points:<b id="points">10</b><span class="awarded" id="awarded"></span></div>
+    <p class="hint" id="progress" aria-live="polite"></p>
+
+    <div class="row">
+      <button type="button" class="btn-grey" id="play-again">Play Again</button>
+      <button type="button" class="btn-grey" id="new-game">New Game</button>
+    </div>
+
+    <details>
+      <summary>Word list and settings</summary>
+      <h3 class="set-h">Add a word</h3>
+      <form class="add-row" id="add-form" autocomplete="off">
+        <input type="text" id="new-word" placeholder="Type a word" aria-label="New word" maxlength="40">
+        <div class="seg" id="new-pts" role="group" aria-label="Points for the new word">
+          <button type="button" data-v="5">5</button><button type="button" data-v="10">10</button><button type="button" data-v="20">20</button><button type="button" data-v="r" aria-pressed="true">Random</button>
+        </div>
+        <button type="submit" class="btn-add">Add</button>
+      </form>
+      <p class="hint" id="list-msg" aria-live="polite">Choose 5, 10, 20 or Random, then press Add or Enter. Random gives 5, 10 or 20 each time the word comes up.</p>
+      <h3 class="set-h">Your words <span id="word-count"></span></h3>
+      <ul class="word-items" id="word-items"></ul>
+      <div class="row" style="justify-content:flex-start;margin-top:14px">
+        <label class="hint" style="display:flex;align-items:center;gap:8px">Teams
+          <select id="team-count" style="font:16px Archivo,sans-serif;padding:6px;border-radius:6px">
+            <option value="2" selected>2</option><option value="3" disabled>3 (full version)</option><option value="4" disabled>4 (full version)</option>
+          </select>
+        </label>
+        <label class="hint" style="display:flex;align-items:center;gap:8px">Round length
+          <select id="round-len" style="font:16px Archivo,sans-serif;padding:6px;border-radius:6px">
+            <option value="60">1 min</option><option value="90">1.5 min</option>
+            <option value="120" selected>2 min</option><option value="150">2.5 min</option><option value="180">3 min</option><option value="210">3.5 min</option><option value="240">4 min</option><option value="270">4.5 min</option><option value="300">5 min</option>
+          </select>
+        </label>
+      </div>
+      <div class="opts">
+        <label><input type="checkbox" id="opt-random" checked> Pick words in random order</label>
+        <label><input type="checkbox" id="opt-repeat"> Allow words to repeat</label>
+        <label><input type="checkbox" id="opt-fx" checked> Ember effects (turn off on slow computers)</label>
+      </div>
+      <p class="hint" style="margin-top:8px">Shortcuts: <kbd>Space</kbd> start/pause, <kbd>N</kbd>, <kbd>Enter</kbd> or <kbd>&rarr;</kbd> next word, <kbd>H</kbd> show/hide word, <kbd>1</kbd> or <kbd>2</kbd> award points to that team.</p>
+      <p class="hint" style="margin-top:8px">Lite edition: 2 teams and up to 10 words. The full version of Hot Seat adds up to 4 teams and unlimited words: <a href="https://payhip.com/KruSaeed" target="_blank" rel="noopener" style="color:#ffd23f">payhip.com/KruSaeed</a></p>
+    </details>
+  </section>
+
+  <div class="side side-right" id="side-right"></div>
+</main>
+
+<div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+  <div class="help-card">
+    <button type="button" class="help-close" id="close-help" aria-label="Close">&times;</button>
+    <h2 id="help-title">How to Play Hot Seat</h2>
+    <p class="help-lead">A team vocabulary game. Players in the hot seat guess the word on the screen while their classmates shout clues.</p>
+
+    <div class="help-grid">
+      <section>
+        <h3>Setup</h3>
+        <ol>
+          <li>Split the class into two teams. (The full version supports up to 4 teams.)</li>
+          <li>Place one or more chairs (the hot seats) with their backs to the screen, one player from each team.</li>
+          <li>Open <b>Word list and settings</b>. Type each word, choose 5, 10, 20 or Random, and press Add. Then pick a round length.</li>
+        </ol>
+      </section>
+      <section>
+        <h3>Playing a round</h3>
+        <ol>
+          <li>The teacher presses <b>Start Countdown</b>. The word appears for the class to see.</li>
+          <li>Classmates shout clues: meanings, synonyms, opposites, examples or acting it out.</li>
+          <li>The first player in the hot seat to say the word wins the points shown on screen for their team.</li>
+          <li>Press <b>Next Word</b> for a new word. If nobody can guess it, skip it.</li>
+          <li>When time runs out the screen glows red. Swap in new players and press <b>Reset</b>.</li>
+        </ol>
+      </section>
+      <section>
+        <h3>Clue rules</h3>
+        <ul>
+          <li>Do not say the word or any part of it.</li>
+          <li>Do not spell it or say the first letter.</li>
+          <li>Players in the hot seat may not turn around.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Scoring and winning</h3>
+        <ul>
+          <li>Each word is worth 5, 10 or 20 points, chosen by the teacher. Words set to Random get 5, 10 or 20 each time they come up. The points show under the word.</li>
+          <li>Only one team can score on each word.</li>
+          <li>With <b>Allow words to repeat</b> off, the game ends when every word has been scored. The team with the most points wins.</li>
+          <li>With repeats on, play as long as you like.</li>
+        </ul>
+      </section>
+    </div>
+
+    <p class="help-lead" style="margin-top:14px">Want 4 teams, unlimited words and ready-made word packs? Get the full version at <a href="https://payhip.com/KruSaeed" target="_blank" rel="noopener" style="color:#ffd23f">payhip.com/KruSaeed</a>.</p>
+    <h3>Teacher controls</h3>
+    <table class="keys">
+      <tr><td><kbd>Space</kbd></td><td>Start or pause the countdown</td></tr>
+      <tr><td><kbd>N</kbd> <kbd>Enter</kbd> <kbd>&rarr;</kbd></td><td>Next word</td></tr>
+      <tr><td><kbd>1</kbd> <kbd>2</kbd></td><td>Give the points to that team</td></tr>
+      <tr><td>Show / Hide <kbd>H</kbd></td><td>The button beside the word. Hide it while new players sit in the hot seat</td></tr>
+      <tr><td>Play Again</td><td>Clear scores and replay the same words</td></tr>
+      <tr><td>New Game</td><td>Clear scores and the word list, ready for new words</td></tr>
+    </table>
+    <div class="row" style="margin-top:18px"><button type="button" id="close-help-2">Let&rsquo;s Play</button></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
